@@ -1,0 +1,140 @@
+/* Color themes. Each palette has a dark and a light variant.
+   Selectors are not tied to :root, so the Settings swatches can preview any theme.
+   Palettes: Inkstreak (original), Catppuccin (Mocha / Latte), Rosé Pine (Main / Dawn),
+   Nord (Polar Night / adapted Snow Storm), Gruvbox (dark / light). */
+
+/* ---- Inkstreak (default) ---- */
+:root, [data-theme=dark][data-palette=ink]{
+  color-scheme:dark;
+  --bg:#14110f; --card:#1f1b18; --ink:#f2ebe3; --muted:#9a8f84; --line:#322c27;
+  --accent:#f0a24b; --hit:#6fcf8e; --blue:#5aa0e0; --focus:#4a4038; --err:#ff9a8a;
+  --on-accent:#2a1a05; --on-hit:#0d2616; --star:#ffd36b;
+  --user-bg:#3a2c1c; --user-bd:#5a4529;
+  --part-bg:#4a3a24; --part-bd:#6b5230; --part-ink:#e7c79b;
+  --save-bg:#1d3550; --save-bd:#3f78b0; --save-ink:#b8d8f5;
+  --warn-bg:#3b2a12; --warn-bd:#6b5230; --warn-ink:#f0c98a;
+  --code-bg:#0e0c0b; --code-ink:#e7c79b;
+}
+[data-theme=light][data-palette=ink]{
+  color-scheme:light;
+  --bg:#faf6f0; --card:#ffffff; --ink:#2a2420; --muted:#7a6f64; --line:#e3dacd;
+  --accent:#c4710f; --hit:#7fd8a0; --blue:#2f7fc7; --focus:#c9b9a3; --err:#b3361f;
+  --on-accent:#ffffff; --on-hit:#0d2616; --star:#d99a00;
+  --user-bg:#fbe9d0; --user-bd:#efcf9f;
+  --part-bg:#f6e6c8; --part-bd:#e3c88f; --part-ink:#7a5a1f;
+  --save-bg:#d7e8f8; --save-bd:#8fbbe3; --save-ink:#1d4f80;
+  --warn-bg:#fff0d4; --warn-bd:#ebc77f; --warn-ink:#7a5410;
+  --code-bg:#f3ece1; --code-ink:#8a5a14;
+}
+
+/* ---- Catppuccin: Mocha (dark) / Latte (light) ---- */
+[data-theme=dark][data-palette=catppuccin]{
+  color-scheme:dark;
+  --bg:#1e1e2e; --card:#313244; --ink:#cdd6f4; --muted:#a6adc8; --line:#45475a;
+  --accent:#cba6f7; --hit:#a6e3a1; --blue:#89b4fa; --focus:#585b70; --err:#f38ba8;
+  --on-accent:#1e1e2e; --on-hit:#1e1e2e; --star:#f9e2af;
+  --user-bg:#3b3552; --user-bd:#5b4b86;
+  --part-bg:#4a4538; --part-bd:#6e6240; --part-ink:#f9e2af;
+  --save-bg:#2c3f5e; --save-bd:#4f78b8; --save-ink:#b4d0fb;
+  --warn-bg:#3d3a2e; --warn-bd:#6e6240; --warn-ink:#f9e2af;
+  --code-bg:#181825; --code-ink:#fab387;
+}
+[data-theme=light][data-palette=catppuccin]{
+  color-scheme:light;
+  --bg:#eff1f5; --card:#f8f9fb; --ink:#4c4f69; --muted:#6c6f85; --line:#ccd0da;
+  --accent:#8839ef; --hit:#40a02b; --blue:#1e66f5; --focus:#acb0be; --err:#d20f39;
+  --on-accent:#ffffff; --on-hit:#ffffff; --star:#df8e1d;
+  --user-bg:#ece3fb; --user-bd:#cfb5f5;
+  --part-bg:#f7ecd2; --part-bd:#e5c98a; --part-ink:#8a5e0b;
+  --save-bg:#dbe7fd; --save-bd:#8fb0f7; --save-ink:#1e4fb8;
+  --warn-bg:#fbf0d8; --warn-bd:#e8cf93; --warn-ink:#7a5410;
+  --code-bg:#e6e9ef; --code-ink:#8839ef;
+}
+
+/* ---- Rosé Pine: Main (dark) / Dawn (light) ---- */
+[data-theme=dark][data-palette=rosepine]{
+  color-scheme:dark;
+  --bg:#191724; --card:#1f1d2e; --ink:#e0def4; --muted:#908caa; --line:#403d52;
+  --accent:#ebbcba; --hit:#9ccfd8; --blue:#c4a7e7; --focus:#524f67; --err:#eb6f92;
+  --on-accent:#191724; --on-hit:#191724; --star:#f6c177;
+  --user-bg:#2f2a46; --user-bd:#4b4468;
+  --part-bg:#3a3228; --part-bd:#6a5738; --part-ink:#f6c177;
+  --save-bg:#2b2840; --save-bd:#6a5f94; --save-ink:#dccdf3;
+  --warn-bg:#342d29; --warn-bd:#6a5738; --warn-ink:#f6c177;
+  --code-bg:#14121f; --code-ink:#ebbcba;
+}
+[data-theme=light][data-palette=rosepine]{
+  color-scheme:light;
+  --bg:#faf4ed; --card:#fffaf3; --ink:#575279; --muted:#797593; --line:#dfdad9;
+  --accent:#b4637a; --hit:#56949f; --blue:#907aa9; --focus:#cecacd; --err:#b4637a;
+  --on-accent:#fffaf3; --on-hit:#ffffff; --star:#ea9d34;
+  --user-bg:#f4e4e4; --user-bd:#e6c6c4;
+  --part-bg:#f8ead3; --part-bd:#ecc88b; --part-ink:#8f5b0f;
+  --save-bg:#ebe4f1; --save-bd:#bfb0d1; --save-ink:#5d4a7a;
+  --warn-bg:#fbeed8; --warn-bd:#eac987; --warn-ink:#7a5410;
+  --code-bg:#f2e9e1; --code-ink:#b4637a;
+}
+
+/* ---- Nord: Polar Night (dark) / Snow Storm (light, adapted: Nord has no official light) ---- */
+[data-theme=dark][data-palette=nord]{
+  color-scheme:dark;
+  --bg:#2e3440; --card:#3b4252; --ink:#e5e9f0; --muted:#9ea8ba; --line:#4c566a;
+  --accent:#88c0d0; --hit:#a3be8c; --blue:#81a1c1; --focus:#5e6a82; --err:#d9808a;
+  --on-accent:#2e3440; --on-hit:#2e3440; --star:#ebcb8b;
+  --user-bg:#36495a; --user-bd:#4f7183;
+  --part-bg:#494536; --part-bd:#7a6d45; --part-ink:#ebcb8b;
+  --save-bg:#33415a; --save-bd:#5e81ac; --save-ink:#b9cde4;
+  --warn-bg:#433f33; --warn-bd:#7a6d45; --warn-ink:#ebcb8b;
+  --code-bg:#272c36; --code-ink:#88c0d0;
+}
+[data-theme=light][data-palette=nord]{
+  color-scheme:light;
+  --bg:#e5e9f0; --card:#f1f4f8; --ink:#2e3440; --muted:#5b667a; --line:#cfd6e2;
+  --accent:#4c6f99; --hit:#a3be8c; --blue:#5e81ac; --focus:#aab6c9; --err:#bf616a;
+  --on-accent:#ffffff; --on-hit:#2e3440; --star:#d29b2e;
+  --user-bg:#d6e6ee; --user-bd:#a9cbd8;
+  --part-bg:#f1e8cf; --part-bd:#dcc88a; --part-ink:#7a5f1a;
+  --save-bg:#d3deec; --save-bd:#9fb6d3; --save-ink:#34557f;
+  --warn-bg:#f1e8cf; --warn-bd:#dcc88a; --warn-ink:#6d5415;
+  --code-bg:#dfe5ee; --code-ink:#4c6f99;
+}
+
+/* ---- Gruvbox: dark / light ---- */
+[data-theme=dark][data-palette=gruvbox]{
+  color-scheme:dark;
+  --bg:#282828; --card:#3c3836; --ink:#ebdbb2; --muted:#a89984; --line:#504945;
+  --accent:#fe8019; --hit:#b8bb26; --blue:#83a598; --focus:#665c54; --err:#fb4934;
+  --on-accent:#282828; --on-hit:#282828; --star:#fabd2f;
+  --user-bg:#4b3a28; --user-bd:#7c5a30;
+  --part-bg:#4a4226; --part-bd:#7c6a2a; --part-ink:#fabd2f;
+  --save-bg:#2f4048; --save-bd:#458588; --save-ink:#b6d0c9;
+  --warn-bg:#4a4226; --warn-bd:#7c6a2a; --warn-ink:#fabd2f;
+  --code-bg:#1d2021; --code-ink:#fe8019;
+}
+[data-theme=light][data-palette=gruvbox]{
+  color-scheme:light;
+  --bg:#fbf1c7; --card:#f9f5d7; --ink:#3c3836; --muted:#7c6f64; --line:#d5c4a1;
+  --accent:#af3a03; --hit:#b8bb26; --blue:#076678; --focus:#bdae93; --err:#9d0006;
+  --on-accent:#fbf1c7; --on-hit:#282828; --star:#b57614;
+  --user-bg:#f4dfb6; --user-bd:#e0b97f;
+  --part-bg:#f2e5b0; --part-bd:#d5b95b; --part-ink:#7c5a05;
+  --save-bg:#d5e4e0; --save-bd:#8ec0b8; --save-ink:#0b5a66;
+  --warn-bg:#f2e5b0; --warn-bd:#d5b95b; --warn-ink:#7c5a05;
+  --code-bg:#ebdbb2; --code-ink:#af3a03;
+}
+
+/* ---- Settings swatches (each previews its own palette in the current light/dark mode) ---- */
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 6px}
+.swatch{
+  text-align:left;padding:10px;border-radius:12px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;
+}
+.swatch.sel{border-color:var(--accent)}
+.swatch b{display:block;font-size:14px;margin-bottom:6px}
+.swatch .dots{display:flex;gap:5px}
+.swatch .dots i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:block}
+.swatch .dots i:nth-child(1){background:var(--card)}
+.swatch .dots i:nth-child(2){background:var(--accent)}
+.swatch .dots i:nth-child(3){background:var(--hit)}
+.swatch .dots i:nth-child(4){background:var(--blue)}
+.swatch small{display:block;margin-top:6px;color:var(--muted);font-size:11px}

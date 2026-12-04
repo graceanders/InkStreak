@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>Inkstreak</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<script>
+  // Apply the saved theme before first paint so there is no dark/light flash.
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('inkstreak.v1')) || {};
+      var m = s.theme || 'system';
+      var dark = m === 'dark' || (m === 'system' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-palette', s.palette || 'ink');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-palette', 'ink');
+    }
+  })();
+</script>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Inkstreak</div>
+  <div class="pills">
+    <div class="pill" id="savePill" title="Streak saves"><span>🛡️</span> <b id="saveNum">0</b><small>/2</small></div>
+    <div class="pill streak-pill" id="streakPill"><span id="flame">🔥</span> <b id="streakNum">0</b></div>
+  </div>
+</header>
+
+<main>
+  <!-- WRITE -->
+  <section id="tab-write" class="tab active">
+    <div class="meter">
+      <div class="meter-top">
+        <span><b id="count">0</b> / <span id="goalLabel">750</span> characters</span>
+        <span id="remaining" class="muted"></span>
+      </div>
+      <div class="bar"><div id="fill"></div></div>
+      <div class="bar bonus" id="bonusBar"><div id="fill2"></div></div>
+    </div>
+    <textarea id="editor" placeholder="Start writing. Anything counts." autocomplete="off" spellcheck="true"></textarea>
+    <div class="actions">
+      <span class="saved muted"><span id="saved">Saved</span> <span id="syncState"></span></span>
+      <span class="grow"></span>
+      <button id="sendDoc" class="chip">Send to document</button>
+      <button id="shareBtn" class="chip">Share</button>
+    </div>
+  </section>
+
+  <!-- STREAK -->
+  <section id="tab-streak" class="tab">
+    <div class="stats">
+      <div><b id="statCurrent">0</b><span>current streak</span></div>
+      <div><b id="statBest">0</b><span>best streak</span></div>
+      <div><b id="statSaves">0/2</b><span>streak saves</span></div>
+      <div><b id="statTotal">0</b><span>total characters</span></div>
+    </div>
+    <p class="muted small-note">Write double your goal in a day to earn a streak save. You can hold two. A save is used automatically when you miss a day, so your streak survives.</p>
+    <h3>Last 5 weeks</h3>
+    <div class="cal" id="cal"></div>
+    <div class="legend muted">
+      <i class="d hit"></i> goal hit <i class="d part"></i> wrote some <i class="d sv"></i> save used <i class="d"></i> nothing <span>· ★ earned a save</span>
+    </div>
+    <h3>Past entries</h3>
+    <div id="history"></div>
+  </section>
+
+  <!-- AI -->
+  <section id="tab-ai" class="tab">
+    <div class="warn" id="aiWarn">⚠️ The AI feature only works in the downloaded Android app (APK). In a browser it will not reach your server.</div>
+    <div id="chatLog" class="chat"></div>
+    <div class="quick">
+      <button data-q="feedback">Feedback</button>
+      <button data-q="prompt">Give me a prompt</button>
+      <button data-q="summary">Summarize</button>
+    </div>
+    <label class="field row small">
+      <input type="checkbox" id="shareInput">
+      <span>Share today's writing with the AI</span>
+    </label>
+    <form id="chatForm">
+      <input id="chatInput" placeholder="Ask your AI…" autocomplete="off">
+      <button type="submit" id="chatSend">Send</button>
+    </form>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab">
+    <h3 class="first">Appearance</h3>
+    <label class="field">
+      <span>Theme</span>
+      <select id="themeInput">
+        <option value="system">Match my phone</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+    <div class="field">
+      <span>Color theme</span>
+      <div class="swatches" id="swatches"></div>
+      <small class="muted">Each theme has a light and a dark version that follows the setting above. Catppuccin, Rosé Pine, Nord and Gruvbox are open-source palettes; Nord's light version is adapted, since Nord has no official one.</small>
+    </div>
+
+    <h3>Writing</h3>
+    <label class="field">
+      <span>Daily goal (characters)</span>
+      <input type="number" id="goalInput" min="1" step="50" inputmode="numeric">
+      <small class="muted">Changing it only affects today and future days. Past days keep the goal they were written under. Double the goal earns a streak save.</small>
+    </label>
+    <label class="field row">
+      <input type="checkbox" id="spacesInput">
+      <span>Count spaces and line breaks</span>
+    </label>
+
+    <h3>Notifications</h3>
+    <div class="warn" id="notifyWarn">⚠️ Notifications only work in the downloaded Android app (APK), not in a browser.</div>
+    <label class="field row">
+      <input type="checkbox" id="notifyInput">
+      <span>Enable notifications</span>
+    </label>
+    <div id="notifyGroup">
+      <label class="field row">
+        <input type="checkbox" id="dailyInput">
+        <span>Daily reminder</span>
+        <input type="time" id="timeInput" class="inline">
+      </label>
+      <label class="field row">
+        <input type="checkbox" id="lateInput">
+        <span>Streak-at-risk nudge</span>
+        <input type="time" id="lateTimeInput" class="inline">
+      </label>
+      <label class="field row">
+        <input type="checkbox" id="eventsInput">
+        <span>Celebrate streak milestones and saves earned or used</span>
+      </label>
+      <button id="notifyTest" class="btn">Send test notification</button>
+    </div>
+    <p class="muted" id="notifyNote"></p>
+
+    <h3>Cloud document</h3>
+    <p class="muted small-note">Send what you write to a document you own, such as a Google Doc. Only new text is sent each time, so nothing is duplicated.</p>
+    <label class="field">
+      <span>Document link (webhook URL)</span>
+      <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
+    </label>
+    <label class="field">
+      <span>Secret (optional, must match your script)</span>
+      <input type="password" id="syncToken" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>When to send</span>
+      <select id="syncMode">
+        <option value="manual">Only when I tap "Send to document"</option>
+        <option value="goal">When I hit my daily goal</option>
+        <option value="leave">Whenever I leave the app</option>
+      </select>
+    </label>
+    <button id="syncTest" class="btn">Send test line</button>
+    <p class="muted" id="syncNote"></p>
+    <details class="howto">
+      <summary>How to connect a Google Doc</summary>
+      <ol>
+        <li>Create a Google Doc. Copy the long ID from its address: docs.google.com/document/d/<b>ID</b>/edit.</li>
+        <li>In the doc, open <b>Extensions → Apps Script</b> and replace the code with the script below. Fill in your ID and a secret.</li>
+        <li><b>Deploy → New deployment → Web app</b>. Run as: <b>Me</b>. Who has access: <b>Anyone</b>. Authorize when asked.</li>
+        <li>Paste the Web app URL and the same secret into the fields above, then tap <b>Send test line</b>.</li>
+      </ol>
+      <pre id="gasCode">const TOKEN  = 'choose-a-secret';
+const DOC_ID = 'PASTE_YOUR_DOC_ID';
+
+function doPost(e) {
+  const p = JSON.parse(e.postData.contents);
+  if (p.token !== TOKEN) return ContentService.createTextOutput('forbidden');
+  const body = DocumentApp.openById(DOC_ID).getBody();
+  if (p.header) body.appendParagraph(p.header)
+    .setHeading(DocumentApp.ParagraphHeading.HEADING_2);
+  p.text.split('\n').forEach(line => body.appendParagraph(line));
+  return ContentService.createTextOutput('ok');
+}</pre>
+      <button id="copyGas" class="btn">Copy script</button>
+      <p class="muted small-note">Other services work too. Anything that accepts a JSON POST (Zapier, Make, n8n) can forward the text to Notion, Dropbox, OneDrive and more. The body is <code>{token, date, header, text, total}</code>.</p>
+    </details>
+
+    <h3>AI connection</h3>
+    <div class="warn" id="aiWarn2">⚠️ The AI feature only works in the downloaded Android app (APK).</div>
+    <label class="field">
+      <span>Server address</span>
+      <input type="url" id="aiUrl" placeholder="http://100.x.y.z:11434" autocapitalize="off" autocorrect="off">
+      <small class="muted">Your Tailscale IP or MagicDNS name plus port. Ollama is usually :11434.</small>
+    </label>
+    <label class="field">
+      <span>Server type</span>
+      <select id="aiApi">
+        <option value="ollama">Ollama</option>
+        <option value="openai">OpenAI-compatible (llama.cpp, LM Studio, Open WebUI…)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Model name</span>
+      <input type="text" id="aiModel" placeholder="llama3.1" autocapitalize="off" autocorrect="off">
+    </label>
+    <label class="field">
+      <span>API key (optional)</span>
+      <input type="password" id="aiKey" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>Instructions for the AI</span>
+      <textarea id="aiSystem" rows="4"></textarea>
+    </label>
+    <button id="aiTest" class="btn">Test connection</button>
+    <p class="muted" id="aiNote"></p>
+
+    <h3>Data</h3>
+    <p class="muted small-note">Your writing is stored only on this device, inside the app's private storage. There is no account and no server. It leaves the phone only if you set up the cloud document or AI connection above, and then only to the address you entered. Everything except those two features works with no internet connection.</p>
+    <div class="btnrow">
+      <button id="backupBtn" class="btn">Back up everything</button>
+      <button id="restoreBtn" class="btn">Restore from backup</button>
+      <button id="exportBtn" class="btn">Export as plain text</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <p class="muted small-note" id="backupNote"></p>
+    <p class="muted small-note">A backup is a .json file with all your writing, streak history and settings (not your AI key, document link or secret). Save it somewhere safe, such as Drive or email to yourself. Restoring on a new phone brings your streak back; on a phone that already has writing, it merges and keeps whichever version of each day is longer.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="write" class="active">Write</button>
+  <button data-tab="streak">Streak</button>
+  <button data-tab="ai">AI</button>
+  <button data-tab="settings">Settings</button>
+</nav>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
