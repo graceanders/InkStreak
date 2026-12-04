@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Generate app icon and splash screens from assets/
+        run: npx @capacitor/assets generate --android
+
+      - name: Allow notification permissions in manifest
+        run: |
+          f=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' "$f"
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Use the fixed signing key (so updates install over older builds)
+        env:
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          mkdir -p ~/.android
+          if [ -f signing/debug.keystore.enc ] && [ -n "$SIGNING_PASSPHRASE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SIGNING_PASSPHRASE \
+              -in signing/debug.keystore.enc -out ~/.android/debug.keystore
+            echo "Signing with the fixed key."
+          else
+            echo "::warning::No fixed signing key is set up, so this APK is signed with a one-off key and cannot be installed over a different build. See the README, section Signing."
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: inkstreak-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk inkstreak.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest inkstreak.apk --title "Inkstreak (latest build)" --notes "Install inkstreak.apk on Android. Built from ${GITHUB_SHA::7}."
